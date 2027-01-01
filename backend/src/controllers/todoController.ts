@@ -5,7 +5,7 @@ import Todo from "../models/Todo.ts";
 export const getTodos = async (req: Request, res: Response): Promise<void> => {
   try {
     const todos = await Todo.find().sort({ createdAt: -1 });
-    res.status(200).json({ todos });
+    res.status(200).json(todos);
   } catch (error) {
     const message = "Failed to fetch todos";
     res.status(500).json({ message });
@@ -41,10 +41,11 @@ export const updateTodo = async (
   res: Response,
 ): Promise<void> => {
   try {
-    const { title, completed } = req.body();
+    const { title, completed } = req.body;
 
     if (title === undefined && completed === undefined) {
-      res.status(400).json({ message: "No status provided" });
+      res.status(400).json({ message: "No update provided" });
+      return;
     }
 
     if (title !== undefined && (typeof title !== "string" || !title.trim())) {
@@ -59,7 +60,7 @@ export const updateTodo = async (
 
     const updates: { title?: string; completed?: boolean } = {};
 
-    if (title !== undefined) updates.title = title;
+    if (title !== undefined) updates.title = title.trim();
     if (completed !== undefined) updates.completed = completed;
 
     const todo = await Todo.findByIdAndUpdate(req.params.id, updates, {
