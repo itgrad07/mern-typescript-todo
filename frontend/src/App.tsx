@@ -12,28 +12,27 @@ const App = () => {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [title, setTitle] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const fetchTodos = async () => {
-    try {
-      setLoading(true);
-      // const res = await axios.get()
-      // const res = await fetch(API_URL);
-      // const data = await res.json();
-      const response = await axios.get<Todo[]>(API_URL);
-      setTodos(response.data);
-      console.log("response.data", response.data);
-      setError("");
-    } catch {
-      setError("Unable to load tasks.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchTodos();
+    const fetchTodos = async () => {
+      try {
+        // const res = await axios.get()
+        // const res = await fetch(API_URL);
+        // const data = await res.json();
+        const response = await axios.get<Todo[]>(API_URL);
+        setTodos(response.data);
+        console.log("response.data", response.data);
+        setError("");
+      } catch {
+        setError("Unable to load tasks.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    void fetchTodos();
   }, []);
 
   const handleToggle = async (todo: Todo) => {
